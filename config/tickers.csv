@@ -1,0 +1,11 @@
+ticker,name,sector,asset_type
+AAPL,Apple Inc.,Technology,stock
+MSFT,Microsoft Corp.,Technology,stock
+NVDA,NVIDIA Corp.,Technology,stock
+GOOGL,Alphabet Inc.,Communication Services,stock
+AMZN,Amazon.com Inc.,Consumer Discretionary,stock
+JPM,JPMorgan Chase & Co.,Financials,stock
+XOM,Exxon Mobil Corp.,Energy,stock
+JNJ,Johnson & Johnson,Health Care,stock
+SPY,SPDR S&P 500 ETF,Benchmark,etf
+QQQ,Invesco QQQ Trust,Benchmark,etf
