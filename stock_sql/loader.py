@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+from zoneinfo import ZoneInfo
 
 import duckdb
 import pandas as pd
@@ -12,6 +13,13 @@ from . import db
 log = logging.getLogger(__name__)
 
 DEFAULT_START = "2015-01-01"
+MARKET_TZ = ZoneInfo("America/New_York")
+
+
+def market_today() -> dt.date:
+    """Today's date on US exchanges. Using the machine's date (e.g. UTC) would ask Yahoo for
+    a day that hasn't started in New York yet and log 'start date after end date' errors."""
+    return dt.datetime.now(MARKET_TZ).date()
 
 
 def load_ticker_list(path) -> pd.DataFrame:
@@ -26,6 +34,8 @@ def fetch_prices(ticker: str, start: str | dt.date, end: str | dt.date | None = 
     """Download daily prices for one ticker. Returns columns matching db.PRICE_COLS."""
     import yfinance as yf  # imported lazily so the rest of the package works offline
 
+    if end is None:
+        end = (market_today() + dt.timedelta(days=1)).isoformat()  # yfinance's end is exclusive
     hist = yf.Ticker(ticker).history(start=start, end=end, interval="1d", auto_adjust=False, actions=False)
     if hist.empty:
         return pd.DataFrame(columns=db.PRICE_COLS)
@@ -65,7 +75,7 @@ def load(
     """Load prices for every ticker. Returns rows loaded per ticker."""
     db.upsert_tickers(con, tickers)
     results: dict[str, int] = {}
-    today = dt.date.today().isoformat()
+    today = market_today().isoformat()
     for ticker in tickers["ticker"]:
         s = start if full_refresh else next_start(con, ticker, start)
         if s > (end or today):
